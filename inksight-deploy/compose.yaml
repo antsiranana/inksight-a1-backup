@@ -1,0 +1,36 @@
+name: inksight
+
+services:
+  backend:
+    build:
+      context: .
+      target: backend
+    environment:
+      TZ: Asia/Shanghai
+      INKSIGHT_ALLOWED_HOSTS: backend,192.168.5.125
+      INKSIGHT_CORS_ORIGINS: http://192.168.5.125:18300
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/openapi.json', timeout=4).close()"]
+      interval: 15s
+      timeout: 5s
+      start_period: 45s
+      retries: 4
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: web
+    environment:
+      INKSIGHT_ALLOWED_WEB_HOSTS: 192.168.5.125
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "192.168.5.125:18300:3000"
+    restart: unless-stopped
+
+volumes:
+  data:

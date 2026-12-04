@@ -1,0 +1,21 @@
+FROM inksight-web-base:local
+USER root
+WORKDIR /app
+
+RUN node <<'JS'
+const fs = require('node:fs')
+const sizePickerPath = 'components/ui/screen-size-select.tsx'
+const sizePicker = fs.readFileSync(sizePickerPath, 'utf8')
+const optionsStart = 'const OPTIONS = ['
+if (!sizePicker.includes(optionsStart)) {
+  throw new Error('Unexpected InkSight screen size selector')
+}
+if (!sizePicker.includes('w: 768, h: 552')) {
+  const a1Option = `  { w: 768, h: 552, zh: '3.98" A1', en: '3.98" A1' },`
+  fs.writeFileSync(sizePickerPath, sizePicker.replace(optionsStart, optionsStart + '\n' + a1Option))
+}
+require.resolve('typescript')
+JS
+
+RUN npm run build && chown -R node:node .next
+USER node
