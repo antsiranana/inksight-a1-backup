@@ -26,6 +26,7 @@ COPY --from=source /source/backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY --from=source /source/backend/ ./
 COPY --from=dither /app/core/native/libeink_dither.so ./core/native/
+COPY licenses/ ./licenses/
 COPY check_photo_styles.py /tmp/check_photo_styles.py
 RUN PYTHONPATH=/app python /tmp/check_photo_styles.py
 RUN python - <<'PY'
@@ -58,6 +59,7 @@ CMD ["python", "-m", "uvicorn", "api.index:app", "--host", "0.0.0.0", "--port", 
 
 FROM node:22-bookworm-slim AS web
 WORKDIR /app
+COPY licenses/ ./licenses/
 ENV INKSIGHT_BACKEND_API_BASE=http://backend:8080 NEXT_TELEMETRY_DISABLED=1
 COPY --from=source /source/webapp/package.json /source/webapp/package-lock.json ./
 RUN npm ci --no-audit --no-fund
